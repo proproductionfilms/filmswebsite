@@ -823,9 +823,9 @@ export default function ContactWithGlobe({
             className="flex flex-col gap-6"
           >
             <div className="flex flex-col gap-1">
-              <h3 className="text-xl font-serif text-[#2b2721]">
+              <h2 className="text-xl font-serif text-[#2b2721]">
                 Get in touch
-              </h3>
+              </h2>
               <p className="text-sm text-[#2b2721]/70 leading-relaxed max-w-xs font-light">
                 Reach out via any channel below. We typically reply within one
                 business day.
@@ -929,9 +929,9 @@ export default function ContactWithGlobe({
                   className="flex flex-col gap-5"
                 >
                   <div>
-                    <h3 className="text-lg font-serif text-[#2b2721] mb-0.5">
+                    <h2 className="text-lg font-serif text-[#2b2721] mb-0.5">
                       Send a message
-                    </h3>
+                    </h2>
                     <p className="text-sm text-[#2b2721]/70 font-light">
                       Fill out the form and we'll get back to you promptly.
                     </p>

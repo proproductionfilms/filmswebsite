@@ -1,18 +1,49 @@
-"use client";
+import type { Metadata } from "next";
+import ContactClient from "@/components/ContactClient";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  SITE_NAME,
+  SITE_URL,
+  buildPageMetadata,
+  getBreadcrumbSchema,
+} from "@/lib/seo";
 
-import * as React from "react";
-import TopHeader from "@/components/TopHeader";
-import ContactWithGlobe from "@/components/ui/contact-with-globe";
-import Footer from "@/components/Footer";
+const CONTACT_DESCRIPTION =
+  "Contact Pro Production Films in Bengaluru for corporate films, industrial documentaries, institutional stories, and event coverage. Email connect@proproductionfilms.in or call +91 88845 67124.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact Us",
+  description: CONTACT_DESCRIPTION,
+  path: "/contact",
+  keywords: [
+    "contact Pro Production Films",
+    "hire corporate video production Bengaluru",
+    "documentary filmmakers contact India",
+    "event filming inquiry Bangalore",
+  ],
+});
 
 export default function ContactPage() {
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${SITE_URL}/contact#webpage`,
+    url: `${SITE_URL}/contact`,
+    name: `Contact ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: { "@id": `${SITE_URL}/#organization` },
+  };
+
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Contact", path: "/contact" },
+  ]);
+
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-transparent">
-      <TopHeader />
-      <div className="relative z-10 w-full pt-[82px] sm:pt-[110px] md:pt-[135px] pb-12 sm:pb-16 flex-1 flex items-center justify-center">
-        <ContactWithGlobe />
-      </div>
-      <Footer />
-    </main>
+    <>
+      <JsonLd data={[contactSchema, breadcrumbSchema]} />
+      <ContactClient />
+    </>
   );
 }
