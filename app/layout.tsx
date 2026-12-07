@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "@designcodeio/threeui/style.css";
 import { GlobalNavigationBridge } from "@/components/GlobalNavigationBridge";
-import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "Pro Production Films",
@@ -31,9 +30,8 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#ece7dc] text-[#2b2721] font-sans antialiased m-0 p-0 overflow-x-hidden selection:bg-[#2b2721] selection:text-[#ece7dc]">
+      <body className="min-h-screen bg-[#ece7dc] text-[#2b2721] font-sans antialiased m-0 p-0 overflow-x-clip selection:bg-[#2b2721] selection:text-[#ece7dc]">
         <div className="paper-wash" aria-hidden="true" />
-        <SmoothScroll />
         <GlobalNavigationBridge />
         <div className="relative z-10 w-full min-h-screen">
           {children}

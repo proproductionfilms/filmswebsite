@@ -58,7 +58,7 @@ export default function AboutPage() {
   const blocksRef = React.useRef<HTMLDivElement>(null);
 
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-transparent selection:bg-[#9a6a3e]/20 selection:text-[#2b2721]">
+    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-transparent selection:bg-[#9a6a3e]/20 selection:text-[#2b2721]">
       {/* Navigation Header */}
       <TopHeader />
 

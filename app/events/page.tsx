@@ -95,41 +95,60 @@ const EVENT_CARDS: EventCard[] = [
   },
 ];
 
-function EventCardItem({
+const EventCardItem = React.memo(function EventCardItem({
   card,
   idx,
+  isModalOpen,
   onOpen,
 }: {
   card: EventCard;
   idx: number;
-  onOpen: () => void;
+  isModalOpen: boolean;
+  onOpen: (index: number) => void;
 }) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const cardRef = React.useRef<HTMLDivElement>(null);
+  const isVisibleRef = React.useRef(false);
 
   React.useEffect(() => {
     const el = cardRef.current;
     const video = videoRef.current;
     if (!el || !video) return;
 
-    // Smart IntersectionObserver: play when entering viewport, pause when scrolled away
+    // Only decode and play while card is actually in viewport and theater modal is closed
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        isVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && !isModalOpen) {
+          if (video.preload === "none") {
+            video.preload = "metadata";
+          }
           video.play().catch(() => {});
         } else {
           video.pause();
         }
       },
       {
-        rootMargin: "250px 0px 250px 0px",
-        threshold: 0.05,
+        rootMargin: "0px",
+        threshold: 0.2,
       }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [isModalOpen]);
+
+  // Pause background preview video immediately when theater modal opens, resume when closed
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isModalOpen) {
+      video.pause();
+    } else if (isVisibleRef.current) {
+      video.play().catch(() => {});
+    }
+  }, [isModalOpen]);
 
   return (
     <div ref={cardRef} className="flex flex-col">
@@ -140,15 +159,18 @@ function EventCardItem({
         </h3>
       </div>
 
-      {/* Card with Running Video - GPU accelerated & silky smooth lift */}
+      {/* Card with Running Video */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: idx * 0.06 }}
-        onClick={onOpen}
-        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#1c1813] border-2 sm:border-[2.5px] border-[#63452c] hover:border-[#422c1b] shadow-[0_10px_28px_rgba(99,69,44,0.14)] hover:shadow-[0_20px_42px_rgba(66,44,27,0.24)] transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu hover:-translate-y-1.5 will-change-transform"
+        transition={{ duration: 0.4, delay: idx * 0.05 }}
+        onClick={() => onOpen(idx)}
+        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#1c1813] border-2 sm:border-[2.5px] border-[#63452c] hover:border-[#422c1b] shadow-[0_10px_28px_rgba(99,69,44,0.14)] transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1"
       >
-        <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#241e18]">
+        <div
+          className="relative w-full aspect-[16/10] overflow-hidden bg-[#241e18]"
+          style={{ contain: "layout paint" }}
+        >
           <video
             ref={videoRef}
             src={card.previewSrc}
@@ -156,14 +178,15 @@ function EventCardItem({
             muted
             loop
             playsInline
-            preload="metadata"
-            className="w-full h-full object-cover transform-gpu will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 pointer-events-none"
+            disablePictureInPicture
+            disableRemotePlayback
+            preload={idx < 3 ? "metadata" : "none"}
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] pointer-events-none"
           />
 
-          {/* Center Play Button (Visible on touch, smooth GPU scale on hover) */}
+          {/* Center Play Button (No backdrop-blur over live video to prevent GPU stall) */}
           <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-            <div className="relative flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/65 backdrop-blur-md border border-white/35 text-white shadow-[0_12px_36px_rgba(0,0,0,0.6)] opacity-90 sm:opacity-0 scale-90 sm:scale-75 sm:group-hover:opacity-100 sm:group-hover:scale-100 transform-gpu will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-              <span className="absolute inset-0 rounded-full border border-white/25 animate-ping opacity-0 group-hover:opacity-50" />
+            <div className="relative flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/70 border border-white/35 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] opacity-90 sm:opacity-0 scale-90 sm:scale-75 sm:group-hover:opacity-100 sm:group-hover:scale-100 transition-[transform,opacity] duration-250 ease-out">
               <Play className="w-5 h-5 sm:w-7 sm:h-7 fill-white text-white ml-0.5 sm:ml-1 transition-transform duration-200 group-hover:scale-110" />
             </div>
           </div>
@@ -171,7 +194,7 @@ function EventCardItem({
       </motion.div>
     </div>
   );
-}
+});
 
 export default function EventsPage() {
   const [activeVideoIdx, setActiveVideoIdx] = React.useState<number | null>(null);
@@ -184,9 +207,9 @@ export default function EventsPage() {
     setMounted(true);
   }, []);
 
-  const openFullVideo = (index: number) => {
+  const openFullVideo = React.useCallback((index: number) => {
     setActiveVideoIdx(index);
-  };
+  }, []);
 
   const closeFullVideo = React.useCallback(() => {
     if (fullVideoRef.current) {
@@ -272,8 +295,10 @@ export default function EventsPage() {
 
   const activeCard = activeVideoIdx !== null ? EVENT_CARDS[activeVideoIdx] : null;
 
+  const isModalOpen = activeVideoIdx !== null;
+
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-transparent">
+    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-transparent">
       {/* Navigation Header */}
       <TopHeader />
 
@@ -348,7 +373,8 @@ export default function EventsPage() {
                 key={card.id}
                 card={card}
                 idx={idx}
-                onOpen={() => openFullVideo(idx)}
+                isModalOpen={isModalOpen}
+                onOpen={openFullVideo}
               />
             ))}
           </div>
@@ -360,7 +386,8 @@ export default function EventsPage() {
                 key={card.id}
                 card={card}
                 idx={idx + 3}
-                onOpen={() => openFullVideo(idx + 3)}
+                isModalOpen={isModalOpen}
+                onOpen={openFullVideo}
               />
             ))}
           </div>

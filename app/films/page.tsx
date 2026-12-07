@@ -209,7 +209,7 @@ export default function FilmsPage() {
   }, [selectedIdx, activeModal, closeLightbox, closeVideoModal, nextImage, prevImage]);
 
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-transparent">
+    <main className="relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-transparent">
       {/* Navigation Header */}
       <TopHeader />
 
@@ -309,9 +309,7 @@ export default function FilmsPage() {
 
                   {/* Center Play Button (visible on mobile touch, smoothly hovers on desktop) */}
                   <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-                    <div className="relative flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/65 backdrop-blur-md border border-white/35 text-white shadow-[0_12px_36px_rgba(0,0,0,0.6)] opacity-90 sm:opacity-0 scale-90 sm:scale-75 sm:group-hover:opacity-100 sm:group-hover:scale-100 transform-gpu will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                      {/* Ambient ring pulse on hover */}
-                      <span className="absolute inset-0 rounded-full border border-white/25 animate-ping opacity-0 group-hover:opacity-50" />
+                    <div className="relative flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/70 border border-white/35 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] opacity-90 sm:opacity-0 scale-90 sm:scale-75 sm:group-hover:opacity-100 sm:group-hover:scale-100 transition-[transform,opacity] duration-250 ease-out">
                       {/* Play Icon */}
                       <Play className="w-5 h-5 sm:w-7 sm:h-7 fill-white text-white ml-0.5 sm:ml-1 transition-transform duration-200 group-hover:scale-110" />
                     </div>

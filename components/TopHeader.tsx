@@ -21,14 +21,7 @@ export default function TopHeader() {
         className="absolute inset-0 -z-10 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(240,236,226,.96), rgba(240,236,226,.78) 55%, rgba(240,236,226,0))",
-          backdropFilter: "blur(14px) saturate(.95)",
-          WebkitBackdropFilter: "blur(14px) saturate(.95)",
-          maskImage: "linear-gradient(180deg, #000 50%, transparent)",
-          WebkitMaskImage: "linear-gradient(180deg, #000 50%, transparent)",
-          transform: "translateZ(0)",
-          willChange: "transform",
-          backfaceVisibility: "hidden",
+            "linear-gradient(180deg, rgba(236,231,220,0.97) 0%, rgba(236,231,220,0.88) 58%, rgba(236,231,220,0) 100%)",
         }}
       />
 
